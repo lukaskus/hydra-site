@@ -148,8 +148,8 @@ renderer.outputEncoding = THREE.sRGBEncoding;
 
 // ── SCENE
 scene = new THREE.Scene();
-scene.background = new THREE.Color(0x020000);
-scene.fog = new THREE.FogExp2(0x080000, 0.055);
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.FogExp2(0x0a0000, 0.04);
 
 // ── CAMERA — very low, slightly angled
 camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.01, 200);
@@ -166,20 +166,20 @@ dirLight.position.set(-8, 10, 5);
 scene.add(dirLight);
 
 // ── RED POINT LIGHTS (neon sources)
-redLight1 = new THREE.PointLight(0xff1100, 6, 12, 2);
-redLight1.position.set(-3, 0.05, 1.5);
+redLight1 = new THREE.PointLight(0xff1100, 2.5, 9, 2);
+redLight1.position.set(-3.5, 0.08, 1.0);
 scene.add(redLight1);
 
-redLight2 = new THREE.PointLight(0xff0800, 4, 10, 2);
-redLight2.position.set(3, 0.05, 1.5);
+redLight2 = new THREE.PointLight(0xff0800, 2.0, 8, 2);
+redLight2.position.set(3.5, 0.08, 1.0);
 scene.add(redLight2);
 
-redLight3 = new THREE.PointLight(0xff2200, 3, 8, 2);
-redLight3.position.set(0, 0.08, 3);
+redLight3 = new THREE.PointLight(0xff2200, 1.5, 6, 2);
+redLight3.position.set(0, 0.1, 3.5);
 scene.add(redLight3);
 
 // small overhead red rim on car
-const rimLight = new THREE.SpotLight(0xff0000, 2.5, 15, Math.PI/5, 0.5);
+const rimLight = new THREE.SpotLight(0xff0000, 1.2, 12, Math.PI/5, 0.5);
 rimLight.position.set(0, 4, -2);
 rimLight.target.position.set(0, 0, 0);
 scene.add(rimLight);
@@ -325,9 +325,9 @@ function makeGroundGlow(x, z, radius, opacity){
   m.position.set(x, 0.001, z);
   return m;
 }
-const glow1 = makeGroundGlow(-2.8, 0.5, 2.2, 0.18);
-const glow2 = makeGroundGlow(2.8, 0.5, 2.2, 0.18);
-const glowCenter = makeGroundGlow(0, 1.5, 3.5, 0.08);
+const glow1 = makeGroundGlow(-2.8, 0.5, 2.2, 0.10);
+const glow2 = makeGroundGlow(2.8, 0.5, 2.2, 0.10);
+const glowCenter = makeGroundGlow(0, 1.5, 3.5, 0.05);
 scene.add(glow1); scene.add(glow2); scene.add(glowCenter);
 
 // ── VIDEO PLANE (behind car)
@@ -463,17 +463,17 @@ function render(){
   glowPulse = 0.7 + 0.3 * Math.sin(t * 2.1) * Math.sin(t * 0.7);
   const pulse2 = 0.6 + 0.4 * Math.sin(t * 1.8 + 1.0);
 
-  redLight1.intensity = 5 + 3 * glowPulse;
-  redLight2.intensity = 4 + 2.5 * pulse2;
-  redLight3.intensity = 2.5 + 1.5 * Math.sin(t * 3.3);
+  redLight1.intensity = 2.0 + 1.5 * glowPulse;
+  redLight2.intensity = 1.8 + 1.2 * pulse2;
+  redLight3.intensity = 1.2 + 0.8 * Math.sin(t * 3.3);
 
   // neon line opacity pulse
   neonLines.forEach((l,i)=>{
     l.material.opacity = 0.5 + 0.5 * Math.sin(t*1.5 + i*0.8);
   });
-  glow1.material.opacity = 0.1 + 0.12 * glowPulse;
-  glow2.material.opacity = 0.1 + 0.12 * pulse2;
-  glowCenter.material.opacity = 0.05 + 0.06 * Math.sin(t*0.9);
+  glow1.material.opacity = 0.06 + 0.07 * glowPulse;
+  glow2.material.opacity = 0.06 + 0.07 * pulse2;
+  glowCenter.material.opacity = 0.03 + 0.04 * Math.sin(t*0.9);
 
   // mouse camera pan — smooth, subtle
   smoothCam.x += (mouse.x * 0.45 - smoothCam.x) * 0.04;
