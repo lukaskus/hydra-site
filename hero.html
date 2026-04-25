@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HYDRA — Automotive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --red:#c8000f;
+      --red2:#ff1a1a;
+      --white:#f0ece8;
+      --dim:rgba(240,236,232,0.5);
+    }
+    html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none}
+
+    #c{display:block;width:100vw;height:100vh}
+
+    /* ── CURSOR ── */
+    #cur{position:fixed;z-index:999;width:8px;height:8px;background:var(--red2);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:transform .1s}
+    #cur-ring{position:fixed;z-index:998;width:32px;height:32px;border:1px solid rgba(200,0,15,.5);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:28px 52px;pointer-events:none;opacity:0;animation:fadeDown .9s .4s ease forwards}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.2em;color:var(--white);pointer-events:all}
+    .logo em{font-style:normal;color:var(--red)}
+    .nav-links{display:flex;gap:32px;list-style:none;pointer-events:all}
+    .nav-links a{font-family:'Barlow Condensed',sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:color .2s}
+    .nav-links a:hover{color:var(--white)}
+
+    /* ── HERO TEXT ── */
+    #hero-text{position:fixed;bottom:0;left:0;right:0;z-index:100;padding:0 52px 48px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;opacity:0;animation:fadeUp .9s .6s ease forwards}
+    .h-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(52px,7vw,100px);line-height:.88;letter-spacing:.03em;color:var(--white)}
+    .h-title em{font-style:normal;color:var(--red)}
+    .h-right{text-align:right;display:flex;flex-direction:column;gap:18px;align-items:flex-end}
+    .h-sub{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:300;letter-spacing:.1em;color:var(--dim);line-height:1.8;max-width:260px}
+    .h-cta{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:#000;background:var(--red);border:none;padding:12px 28px;pointer-events:all;cursor:none;transition:box-shadow .25s}
+    .h-cta:hover{box-shadow:0 0 24px rgba(200,0,15,.7)}
+    .slide-no{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.2em;color:rgba(240,236,232,.2)}
+    .slide-no span{color:var(--dim)}
+
+    /* ── LOADING ── */
+    #loading{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .8s}
+    #loading.gone{opacity:0;pointer-events:none}
+    .l-logo{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:.3em;color:var(--white)}
+    .l-logo em{color:var(--red);font-style:normal}
+    .l-bar-wrap{width:200px;height:1px;background:rgba(255,255,255,.1)}
+    .l-bar{height:1px;background:var(--red);width:0%;transition:width .05s linear}
+    .l-txt{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:rgba(240,236,232,.3)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="l-logo">H<em>Y</em>DRA</div>
+  <div class="l-bar-wrap"><div class="l-bar" id="lbar"></div></div>
+  <div class="l-txt" id="ltxt">Loading model…</div>
+</div>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<canvas id="c"></canvas>
+
+<nav>
+  <span class="logo">H<em>Y</em>DRA</span>
+  <ul class="nav-links">
+    <li><a href="#">Our Work</a></li>
+    <li><a href="#">Services</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">Facilities</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</nav>
+
+<div id="hero-text">
+  <h1 class="h-title">Complete<br><em>Automotive</em><br>Design &amp;<br>Fabrication</h1>
+  <div class="h-right">
+    <p class="h-sub">Where engineering precision meets raw aesthetic vision. We build, modify and reimagine automobiles from the ground up.</p>
+    <button class="h-cta">View Our Work</button>
+    <div class="slide-no"><span>01</span> / 03</div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+// We need r128 compatible loaders — load from CDN via classic scripts then wrap
+// Use a simpler approach: load Three via module, loaders via global
+
+// ── Globals
+let scene, camera, renderer, car, groundMesh, videoPlane;
+let mouse = {x:0, y:0};
+let targetCam = {x:0, y:0};
+let smoothCam = {x:0, y:0};
+let clock;
+let redLight1, redLight2, redLight3;
+let neonLineMat;
+let glowPulse = 0;
+
+const lbar = document.getElementById('lbar');
+const ltxt = document.getElementById('ltxt');
+const loading = document.getElementById('loading');
+
+function setProgress(p, txt){ lbar.style.width = p+'%'; ltxt.textContent = txt; }
+
+// ── Load Three + loaders via script tags
+async function loadScript(src){
+  return new Promise((res,rej)=>{
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+setProgress(10, 'Initialising renderer…');
+
+await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+setProgress(25, 'Loading model loaders…');
+await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
+await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js');
+setProgress(40, 'Building scene…');
+
+const THREE = window.THREE;
+clock = new THREE.Clock();
+
+// ── RENDERER
+const canvas = document.getElementById('c');
+renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ReinhardToneMapping;
+renderer.toneMappingExposure = 0.9;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+// ── SCENE
+scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020000);
+scene.fog = new THREE.FogExp2(0x080000, 0.055);
+
+// ── CAMERA — very low, slightly angled
+camera = new THREE.PerspectiveCamera(42, window.innerWidth/window.innerHeight, 0.01, 200);
+camera.position.set(0, 0.55, 7.5);
+camera.lookAt(0, 0.6, 0);
+
+// ── AMBIENT — very dark red-tinted
+const ambient = new THREE.AmbientLight(0x1a0000, 0.6);
+scene.add(ambient);
+
+// ── DIRECTIONAL — top left cold fill
+const dirLight = new THREE.DirectionalLight(0x220808, 0.5);
+dirLight.position.set(-8, 10, 5);
+scene.add(dirLight);
+
+// ── RED POINT LIGHTS (neon sources)
+redLight1 = new THREE.PointLight(0xff1100, 6, 12, 2);
+redLight1.position.set(-3, 0.05, 1.5);
+scene.add(redLight1);
+
+redLight2 = new THREE.PointLight(0xff0800, 4, 10, 2);
+redLight2.position.set(3, 0.05, 1.5);
+scene.add(redLight2);
+
+redLight3 = new THREE.PointLight(0xff2200, 3, 8, 2);
+redLight3.position.set(0, 0.08, 3);
+scene.add(redLight3);
+
+// small overhead red rim on car
+const rimLight = new THREE.SpotLight(0xff0000, 2.5, 15, Math.PI/5, 0.5);
+rimLight.position.set(0, 4, -2);
+rimLight.target.position.set(0, 0, 0);
+scene.add(rimLight);
+scene.add(rimLight.target);
+
+// ── PROCEDURAL GROUND TEXTURE (dirty reflective)
+function makeGroundTexture(){
+  const size = 512;
+  const canvas2 = document.createElement('canvas');
+  canvas2.width = canvas2.height = size;
+  const ctx = canvas2.getContext('2d');
+
+  // base dark wet asphalt
+  ctx.fillStyle = '#0a0303';
+  ctx.fillRect(0,0,size,size);
+
+  // noise/dirt
+  for(let i=0;i<18000;i++){
+    const x = Math.random()*size;
+    const y = Math.random()*size;
+    const r = Math.random()*2.5;
+    const a = Math.random()*0.06;
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${Math.random()>0.5?40:10},0,0,${a})`;
+    ctx.fill();
+  }
+
+  // scratches
+  for(let i=0;i<60;i++){
+    ctx.beginPath();
+    ctx.moveTo(Math.random()*size, Math.random()*size);
+    ctx.lineTo(Math.random()*size, Math.random()*size);
+    ctx.strokeStyle = `rgba(80,10,10,${Math.random()*0.08})`;
+    ctx.lineWidth = Math.random()*1.5;
+    ctx.stroke();
+  }
+
+  // grunge patches
+  for(let i=0;i<8;i++){
+    const gx = Math.random()*size, gy = Math.random()*size;
+    const grad = ctx.createRadialGradient(gx,gy,0,gx,gy,60+Math.random()*80);
+    grad.addColorStop(0,'rgba(30,5,5,0.3)');
+    grad.addColorStop(1,'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,size,size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas2);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6,6);
+  return tex;
+}
+
+// roughness map — streaky wet patches
+function makeRoughnessMap(){
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#555'; // mid roughness
+  ctx.fillRect(0,0,size,size);
+  // wet reflection patches (dark = smooth = more reflective)
+  for(let i=0;i<12;i++){
+    const x=Math.random()*size, y=Math.random()*size;
+    const g = ctx.createRadialGradient(x,y,0,x,y,40+Math.random()*100);
+    g.addColorStop(0,'rgba(0,0,0,0.9)');
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,size,size);
+  }
+  // streaks
+  for(let i=0;i<20;i++){
+    ctx.beginPath();
+    ctx.moveTo(Math.random()*size, 0);
+    ctx.lineTo(Math.random()*size, size);
+    ctx.strokeStyle=`rgba(0,0,0,${Math.random()*0.4})`;
+    ctx.lineWidth=Math.random()*8+2;
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(6,6);
+  return tex;
+}
+
+// ── GROUND PLANE
+const groundGeo = new THREE.PlaneGeometry(60, 60, 80, 80);
+const groundTex = makeGroundTexture();
+const roughTex = makeRoughnessMap();
+
+const groundMat = new THREE.MeshStandardMaterial({
+  map: groundTex,
+  roughnessMap: roughTex,
+  roughness: 0.15,
+  metalness: 0.7,
+  envMapIntensity: 1.2,
+  color: 0x1a0505,
+});
+
+groundMesh = new THREE.Mesh(groundGeo, groundMat);
+groundMesh.rotation.x = -Math.PI/2;
+groundMesh.receiveShadow = true;
+scene.add(groundMesh);
+
+// ── NEON GROUND LINES (thin emissive strips)
+function makeNeonLine(width, x, z, rotY=0){
+  const geo = new THREE.PlaneGeometry(width, 0.012);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xff1100,
+    transparent: true,
+    opacity: 0.9,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = -Math.PI/2;
+  mesh.rotation.z = rotY;
+  mesh.position.set(x, 0.002, z);
+  return mesh;
+}
+
+// parallel lines sweeping back
+const neonLines = [];
+[[-4.5,-0.4],[-3,-0.2],[3,-0.2],[4.5,-0.4]].forEach(([x,z])=>{
+  const l = makeNeonLine(0.8+Math.random()*0.4, x, z);
+  scene.add(l); neonLines.push(l);
+});
+// longer center line
+const centerLine = makeNeonLine(12, 0, 1.5);
+scene.add(centerLine); neonLines.push(centerLine);
+
+// glow halos on ground near car
+function makeGroundGlow(x, z, radius, opacity){
+  const geo = new THREE.CircleGeometry(radius, 48);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xff0800,
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.rotation.x = -Math.PI/2;
+  m.position.set(x, 0.001, z);
+  return m;
+}
+const glow1 = makeGroundGlow(-2.8, 0.5, 2.2, 0.18);
+const glow2 = makeGroundGlow(2.8, 0.5, 2.2, 0.18);
+const glowCenter = makeGroundGlow(0, 1.5, 3.5, 0.08);
+scene.add(glow1); scene.add(glow2); scene.add(glowCenter);
+
+// ── VIDEO PLANE (behind car)
+const video = document.createElement('video');
+video.src = 'Hydra.mp4';
+video.loop = true; video.muted = true; video.playsInline = true; video.autoplay = true;
+video.play().catch(()=>{});
+
+const videoTex = new THREE.VideoTexture(video);
+videoTex.encoding = THREE.sRGBEncoding;
+
+const vpGeo = new THREE.PlaneGeometry(11, 6.2);
+const vpMat = new THREE.MeshBasicMaterial({
+  map: videoTex,
+  transparent: true,
+  opacity: 0.55,
+  side: THREE.FrontSide,
+});
+videoPlane = new THREE.Mesh(vpGeo, vpMat);
+videoPlane.position.set(0, 3.2, -2.5);
+scene.add(videoPlane);
+
+// dark frame behind video
+const frameMat = new THREE.MeshBasicMaterial({color:0x040000, transparent:true, opacity:0.7});
+const frameGeo = new THREE.PlaneGeometry(11.3, 6.5);
+const frame = new THREE.Mesh(frameGeo, frameMat);
+frame.position.set(0, 3.2, -2.52);
+scene.add(frame);
+
+// ── ENV MAP for reflections (simple red-tinted cube)
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+pmremGenerator.compileEquirectangularShader();
+// hand-rolled dark env
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x100000);
+const envRT = pmremGenerator.fromScene(envScene).texture;
+scene.environment = envRT;
+pmremGenerator.dispose();
+
+setProgress(70, 'Loading 3D model…');
+
+// ── LOAD CAR
+await new Promise((resolve, reject)=>{
+  const loader = new THREE.GLTFLoader();
+  loader.load(
+    '911_optimized.glb',
+    (gltf)=>{
+      car = gltf.scene;
+
+      // center + scale
+      const box = new THREE.Box3().setFromObject(car);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const scale = 3.8 / maxDim;
+      car.scale.setScalar(scale);
+      car.position.sub(center.multiplyScalar(scale));
+
+      // sit on ground
+      const box2 = new THREE.Box3().setFromObject(car);
+      car.position.y -= box2.min.y;
+
+      // push back slightly toward video screen
+      car.position.z = -0.3;
+
+      // apply red-tinted dark material
+      car.traverse(child=>{
+        if(child.isMesh){
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.material = new THREE.MeshStandardMaterial({
+            color: 0x0d0202,
+            roughness: 0.22,
+            metalness: 0.9,
+            envMapIntensity: 2.5,
+          });
+        }
+      });
+
+      scene.add(car);
+      setProgress(95, 'Almost ready…');
+      resolve();
+    },
+    (xhr)=>{ setProgress(70 + (xhr.loaded/xhr.total)*25, 'Loading 3D model…'); },
+    reject
+  );
+});
+
+setProgress(100, 'Ready');
+await new Promise(r=>setTimeout(r,300));
+loading.classList.add('gone');
+
+// ── MOUSE
+document.addEventListener('mousemove', e=>{
+  mouse.x = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / window.innerHeight - 0.5) * 2;
+  cur.style.left = e.clientX+'px';
+  cur.style.top  = e.clientY+'px';
+});
+
+let rx=0, ry=0;
+function animCursor(){
+  rx += (mouse.x * window.innerWidth/2 - rx)*0.12;
+  ry += (mouse.y * window.innerHeight/2 - ry)*0.12;
+  curRing.style.left = (window.innerWidth/2 + rx*0.5 + (mouse.x*window.innerWidth/2 - rx*0.5)*1)+'px';
+  curRing.style.top  = (window.innerHeight/2 + ry*0.5 + (mouse.y*window.innerHeight/2 - ry*0.5)*1)+'px';
+  // simpler: just follow mouse with lag
+  curRing.style.left = (parseFloat(cur.style.left)||0) + 'px';
+  curRing.style.top  = (parseFloat(cur.style.top)||0) + 'px';
+  requestAnimationFrame(animCursor);
+}
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('cur-ring');
+animCursor();
+
+// ── RESIZE
+window.addEventListener('resize',()=>{
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ── BASE CAMERA
+const baseCamPos = new THREE.Vector3(0, 0.55, 7.5);
+const baseLookAt = new THREE.Vector3(0, 0.7, 0);
+
+// ── RENDER LOOP
+function render(){
+  requestAnimationFrame(render);
+  const t = clock.getElapsedTime();
+
+  // pulse neon
+  glowPulse = 0.7 + 0.3 * Math.sin(t * 2.1) * Math.sin(t * 0.7);
+  const pulse2 = 0.6 + 0.4 * Math.sin(t * 1.8 + 1.0);
+
+  redLight1.intensity = 5 + 3 * glowPulse;
+  redLight2.intensity = 4 + 2.5 * pulse2;
+  redLight3.intensity = 2.5 + 1.5 * Math.sin(t * 3.3);
+
+  // neon line opacity pulse
+  neonLines.forEach((l,i)=>{
+    l.material.opacity = 0.5 + 0.5 * Math.sin(t*1.5 + i*0.8);
+  });
+  glow1.material.opacity = 0.1 + 0.12 * glowPulse;
+  glow2.material.opacity = 0.1 + 0.12 * pulse2;
+  glowCenter.material.opacity = 0.05 + 0.06 * Math.sin(t*0.9);
+
+  // mouse camera pan — smooth, subtle
+  smoothCam.x += (mouse.x * 0.45 - smoothCam.x) * 0.04;
+  smoothCam.y += (-mouse.y * 0.18 - smoothCam.y) * 0.04;
+
+  camera.position.x = baseCamPos.x + smoothCam.x;
+  camera.position.y = baseCamPos.y + smoothCam.y;
+  camera.position.z = baseCamPos.z - Math.abs(smoothCam.x) * 0.15;
+
+  // look at slightly shifts too for parallax depth
+  camera.lookAt(
+    baseLookAt.x + smoothCam.x * 0.3,
+    baseLookAt.y + smoothCam.y * 0.2,
+    baseLookAt.z
+  );
+
+  // gentle car breathe
+  if(car){
+    car.rotation.y = Math.sin(t*0.3)*0.03 + smoothCam.x * 0.04;
+  }
+
+  renderer.render(scene, camera);
+}
+
+render();
+</script>
+</body>
+</html>
